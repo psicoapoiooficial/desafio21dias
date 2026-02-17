@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Desafio 21 Dias - Transformação</title>
+    <style>
+        /* RESET E VARIÁVEIS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        :root {
+            --primary: #27ae60;
+            --primary-dark: #219a52;
+            --primary-light: #e8f5e9;
+            --secondary: #2c3e50;
+            --secondary-light: #34495e;
+            --accent: #ff4757;
+            --accent-light: #ffe8e9;
+            --bg: #f8faff;
+            --white: #ffffff;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-600: #6c757d;
+            --gray-800: #343a40;
+            --shadow-sm: 0 5px 15px rgba(0,0,0,0.05);
+            --shadow-md: 0 15px 35px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+            --border-radius: 24px;
+            --border-radius-sm: 16px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            margin: 0;
+        }
+
+        /* CONTAINER PRINCIPAL */
+        .quiz-wrapper {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .quiz-container {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* HEADER COM DECORAÇÃO */
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 30px 24px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .quiz-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--white);
+            border-radius: 40px 40px 0 0;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 30px;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .quiz-header h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .quiz-header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .quiz-content {
+            padding: 32px 24px 24px;
+        }
+
+        /* BARRA DE PROGRESSO */
+        .progress-container {
+            margin-bottom: 24px;
+            background: var(--gray-200);
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, #2ecc71 100%);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .step-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .step-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--gray-300);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            width: 24px;
+            background: var(--primary);
+        }
+
+        .step-text {
+            font-size: 14px;
+            color: var(--gray-600);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* TELAS (STEPS) */
+        .step {
+            display: none;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        h2 span {
+            color: var(--primary);
+            display: block;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* BOTÕES DE OPÇÃO */
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius-sm);
+            padding: 18px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .option-btn .emoji {
+            font-size: 24px;
+        }
+
+        /* BOTÃO PRIMÁRIO */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* LOADING */
+        .loading-content {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--gray-200);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--secondary);
+            margin: 15px 0;
+        }
+
+        .loading-subtext {
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        /* TELA FINAL */
+        .badge {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .benefits-list {
+            background: var(--primary-light);
+            border-radius: var(--border-radius-sm);
+            padding: 20px;
+            margin: 24px 0;
+            text-align: left;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            font-size: 15px;
+            color: var(--secondary);
+        }
+
+        .benefit-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .benefit-item .check {
+            width: 22px;
+            height: 22px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .price-box {
+            background: linear-gradient(135deg, #fdf9f0 0%, #fff9e6 100%);
+            border-radius: var(--border-radius-sm);
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px dashed var(--primary);
+        }
+
+        .old-price {
+            color: var(--gray-600);
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .old-price span {
+            text-decoration: line-through;
+            font-size: 20px;
+            color: var(--gray-800);
+        }
+
+        .new-price {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+            margin: 10px 0 5px;
+        }
+
+        .price-label {
+            color: var(--gray-600);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-decoration: none;
+            padding: 22px;
+            border-radius: var(--border-radius-sm);
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(39, 174, 96, 0.3);
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 35px rgba(39, 174, 96, 0.4);
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        .secure-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            color: var(--gray-600);
+            font-size: 13px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .secure-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* RODAPÉ */
+        .quiz-footer {
+            padding: 20px 24px 24px;
+            text-align: center;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .footer-text {
+            color: var(--gray-600);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-text a {
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-text a:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-wrapper">
+        <div class="quiz-container">
+            <!-- HEADER -->
+            <div class="quiz-header">
+                <div class="header-icon">🔥</div>
+                <h1>Desafio 21 Dias</h1>
+                <p>Sua jornada de transformação começa aqui</p>
+            </div>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="quiz-content">
+                <!-- BARRA DE PROGRESSO -->
+                <div class="progress-container" id="progContainer">
+                    <div class="progress-bar" id="bar" style="width: 0%;"></div>
+                </div>
+
+                <!-- INDICADOR DE PASSOS -->
+                <div class="step-indicator" id="stepIndicator">
+                    <div class="step-dots" id="stepDots">
+                        <!-- Dots serão gerados via JavaScript -->
+                    </div>
+                    <div class="step-text" id="stepText">Pergunta 1 de 8</div>
+                </div>
+
+                <!-- STEP 0 - BOAS VINDAS -->
+                <div class="step active" id="s0">
+                    <h2>Você está a 21 dias da sua melhor versão <span>🏃‍♀️ Vamos começar?</span></h2>
+                    <button class="btn-primary" onclick="go(1)">
+                        <span>▶</span> INICIAR AVALIAÇÃO
+                    </button>
+                </div>
+
+                <!-- STEP 1 - PERDA DE PESO -->
+                <div class="step" id="s1">
+                    <h2>Quanto você deseja perder nesses 21 dias?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="go(2)">
+                            <span class="emoji">🔥</span>
+                            Até 4kg (Foco total)
+                        </button>
+                        <button class="option-btn" onclick="go(2)">
+                            <span class="emoji">⚡</span>
+                            De 5kg a 8kg (Intensivo)
+                        </button>
+                        <button class="option-btn" onclick="go(2)">
+                            <span class="emoji">💪</span>
+                            Mais de 8kg (Mudança de vida)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2 - DISCIPLINA -->
+                <div class="step" id="s2">
+                    <h2>Como está sua disciplina hoje?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="go(3)">
+                            <span class="emoji">📍</span>
+                            Preciso de alguém me cobrando
+                        </button>
+                        <button class="option-btn" onclick="go(3)">
+                            <span class="emoji">🤝</span>
+                            Sigo bem, mas desanimo sozinho(a)
+                        </button>
+                        <button class="option-btn" onclick="go(3)">
+                            <span class="emoji">📋</span>
+                            Quero um passo a passo pronto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3 - DEDICAÇÃO -->
+                <div class="step" id="s3">
+                    <h2>Consegue dedicar 15 minutos por dia?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="go(4)">
+                            <span class="emoji">✅</span>
+                            Sim, estou 100% focado(a)
+                        </button>
+                        <button class="option-btn" onclick="go(4)">
+                            <span class="emoji">🎯</span>
+                            Vou fazer o meu melhor
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 4 - MOTIVAÇÃO -->
+                <div class="step" id="s4">
+                    <h2>Qual sua principal motivação?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="go(5)">
+                            <span class="emoji">👗</span>
+                            Usar aquela roupa especial
+                        </button>
+                        <button class="option-btn" onclick="go(5)">
+                            <span class="emoji">🏖️</span>
+                            Praia/verão chegando
+                        </button>
+                        <button class="option-btn" onclick="go(5)">
+                            <span class="emoji">❤️</span>
+                            Saúde e autoestima
+                        </button>
+                        <button class="option-btn" onclick="go(5)">
+                            <span class="emoji">👨‍👩‍👧</span>
+                            Acompanhar meus filhos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 5 - TENTATIVAS ANTERIORES -->
+                <div class="step" id="s5">
+                    <h2>Já tentou emagrecer antes?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="go(6)">
+                            <span class="emoji">😔</span>
+                            Várias vezes, sem sucesso
+                        </button>
+                        <button class="option-btn" onclick="go(6)">
+                            <span class="emoji">😕</span>
+                            Já tentei, mas desisti
+                        </button>
+                        <button class="option-btn" onclick="go(6)">
+                            <span class="emoji">🤔</span>
+                            Essa é minha primeira vez
+                        </button>
+                        <button class="option-btn" onclick="go(6)">
+                            <span class="emoji">⚖️</span>
+                            Sucesso, mas recuperei
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 6 - ALIMENTAÇÃO -->
+                <div class="step" id="s6">
+                    <h2>Como é sua alimentação hoje?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="go(7)">
+                            <span class="emoji">🥗</span>
+                            Saudável, mas exagero nos fins de semana
+                        </button>
+                        <button class="option-btn" onclick="go(7)">
+                            <span class="emoji">🍕</span>
+                            Comida fora de hora e fast food
+                        </button>
+                        <button class="option-btn" onclick="go(7)">
+                            <span class="emoji">🏃</span>
+                            Como bem, mas pouco
+                        </button>
+                        <button class="option-btn" onclick="go(7)">
+                            <span class="emoji">📱</span>
+                            Peço delivery quase todo dia
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 7 - DESAFIOS -->
+                <div class="step" id="s7">
+                    <h2>Qual seu maior desafio?</h2>
+                    <div class="options-group">
+                        <button class="option-btn" onclick="process()">
+                            <span class="emoji">🍪</span>
+                            Ansiedade e comida emocional
+                        </button>
+                        <button class="option-btn" onclick="process()">
+                            <span class="emoji">💤</span>
+                            Falta de tempo e cansaço
+                        </button>
+                        <button class="option-btn" onclick="process()">
+                            <span class="emoji">🍽️</span>
+                            Comer em festas e eventos
+                        </button>
+                        <button class="option-btn" onclick="process()">
+                            <span class="emoji">🌙</span>
+                            Compulsão noturna
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LOADING -->
+                <div class="step" id="loading">
+                    <div class="loading-content">
+                        <div class="loader"></div>
+                        <div class="loading-text" id="Ltext">Analisando suas respostas...</div>
+                        <div class="loading-subtext">Personalizando seu plano</div>
+                    </div>
+                </div>
+
+                <!-- FINAL - OFERTA -->
+                <div class="step" id="final">
+                    <div class="badge">🎉 PERFEITO! VOCÊ FOI SELECIONADO(A)</div>
+                    <h2>PARABÉNS! <span>Seu perfil é ideal para o desafio</span></h2>
+                    
+                    <div style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <p style="font-size: 15px; font-weight: 600; color: var(--secondary);">
+                            ⚡ Baseado nas suas respostas, preparamos um plano exclusivo:
+                        </p>
+                        <p style="font-size: 14px; color: var(--secondary); margin-top: 8px;">
+                            Seu perfil: <strong>Foco em queima acelerada + Controle de ansiedade</strong>
+                        </p>
+                    </div>
+
+                    <div class="benefits-list">
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            21 Dias de Mentoria via WhatsApp
+                        </div>
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            Guia Alimentar Personalizado
+                        </div>
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            Lista de Compras Inteligente
+                        </div>
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            Acesso vitalício aos materiais
+                        </div>
+                        <div class="benefit-item">
+                            <span class="check">✓</span>
+                            Grupo VIP de Suporte 24/7
+                        </div>
+                        
+                    </div>
+
+                    <div class="price-box">
+                        <div class="old-price">De <span>R$ 197,00</span></div>
+                        <div class="price-label">POR APENAS (Pagamento Único)</div>
+                        <div class="new-price">R$ 29,90</div>
+                        <div style="font-size:13px; color:var(--gray-600);">Menos de R$ 1,40 por dia</div>
+                        <div style="background: var(--accent-light); color: var(--accent); padding: 8px; border-radius: 20px; margin-top: 12px; font-size: 13px; font-weight: 600;">
+                            ⏰ Oferta válida por tempo limitado
+                        </div>
+                    </div>
+
+                    <a href="https://pay.kiwify.com.br/yvorcxL" class="cta-button" onclick="alert('Link do checkout aqui!')">
+                        🚀 GARANTIR MINHA VAGA AGORA
+                    </a>
+
+                    <div style="text-align: center; margin: 15px 0;">
+                        <p style="font-size: 14px; font-weight: 600; color: var(--secondary);">
+                            ⭐ Junte-se a +5.000 mulheres que já transformaram suas vidas
+                        </p>
+                    </div>
+
+                    <div class="secure-info">
+                        <span>🔒 Pagamento 100% seguro</span>
+                        <span>⚡ Acesso imediato</span>
+                        <span>💎 7 dias de garantia</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RODAPÉ -->
+            <div class="quiz-footer">
+                <div class="footer-text">
+                    <span>© 2026 Desafio 21 Dias</span>
+                    <span>•</span>
+                    <a href="#">Termos de uso</a>
+                    <span>•</span>
+                    <a href="#">Política de privacidade</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 8;
+
+        // Gerar dots dinamicamente
+        function generateDots() {
+            const dotsContainer = document.getElementById('stepDots');
+            dotsContainer.innerHTML = '';
+            for(let i = 1; i <= totalSteps; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'dot';
+                dot.id = 'dot' + i;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function updateProgress(step) {
+            const percentage = (step / totalSteps) * 100;
+            document.getElementById('bar').style.width = percentage + '%';
+            
+            // Atualizar dots
+            for(let i = 1; i <= totalSteps; i++) {
+                const dot = document.getElementById('dot' + i);
+                if(dot) {
+                    if(i <= step) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                }
+            }
+            
+            // Atualizar texto
+            document.getElementById('stepText').innerHTML = `Pergunta ${step} de ${totalSteps}`;
+        }
+
+        function go(step) {
+            // Esconder todas as steps
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            
+            // Mostrar step atual
+            document.getElementById('s' + step).classList.add('active');
+            
+            currentStep = step;
+            updateProgress(step);
+        }
+
+        function process() {
+            // Mostrar loading
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('loading').classList.add('active');
+            
+            // Esconder progress indicator
+            document.getElementById('stepIndicator').style.display = 'none';
+            
+            const loadingText = document.getElementById('Ltext');
+            const loadingSubtext = document.querySelector('.loading-subtext');
+            
+            // Simular processo com mensagens personalizadas
+            const messages = [
+                { text: "Analisando suas respostas...", sub: "Identificando seu perfil" },
+                { text: "Calculando seu metabolismo...", sub: "Personalizando estratégias" },
+                { text: "Preparando seu plano alimentar...", sub: "Quase pronto" },
+                { text: "Separando bônus exclusivos...", sub: "Você vai amar!" },
+                { text: "Liberando acesso VIP...", sub: "Redirecionando..." }
+            ];
+            
+            let count = 0;
+            const interval = setInterval(() => {
+                if(count < messages.length) {
+                    loadingText.innerHTML = messages[count].text;
+                    loadingSubtext.innerHTML = messages[count].sub;
+                    count++;
+                }
+            }, 1500);
+            
+            setTimeout(() => {
+                clearInterval(interval);
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('final').classList.add('active');
+                document.getElementById('stepIndicator').style.display = 'block';
+                currentStep = totalSteps;
+                updateProgress(totalSteps);
+            }, 7500);
+        }
+
+        // Inicializar
+        generateDots();
+        updateProgress(0);
+    </script>
+</body>
+</html>
